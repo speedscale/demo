@@ -28,6 +28,10 @@ BUILDS = [
     ("llm-simulation-frontend", "llm-simulation-demo/frontend", "make build"),
     ("go-mysql", "go-mysql", "make build test"),
     ("go-postgres", "go-postgres", "make build test"),
+    ("couchbase-go", "couchbase/go", "make build test"),
+    ("couchbase-java", "couchbase/java", "make build"),
+    ("couchbase-dotnet", "couchbase/dotnet", "make build"),
+    ("couchbase-node", "couchbase/node", "make build"),
 ]
 
 # Contexts and tags match the services' local Docker Makefile targets.
@@ -46,6 +50,10 @@ IMAGES = [
     ("llm-simulation-tools", "llm-simulation-demo/tools-service", "llm-simulation-tools", False),
     ("llm-simulation-backend", "llm-simulation-demo/backend", "llm-simulation-backend", False),
     ("llm-simulation-frontend", "llm-simulation-demo/frontend", "llm-simulation-frontend", False),
+    ("couchbase-go", "couchbase/go", "couchbase-go", False),
+    ("couchbase-java", "couchbase/java", "couchbase-java", False),
+    ("couchbase-dotnet", "couchbase/dotnet", "couchbase-dotnet", False),
+    ("couchbase-node", "couchbase/node", "couchbase-node", False),
 ]
 
 

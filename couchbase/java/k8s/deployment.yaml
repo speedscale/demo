@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: couchbase-java
+  namespace: couchbase-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: couchbase-java
+  template:
+    metadata:
+      labels:
+        app: couchbase-java
+    spec:
+      containers:
+        - name: couchbase-java
+          image: gcr.io/speedscale-demos/couchbase-java:v1.4.3
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: COUCHBASE_CONNSTR
+              value: couchbase://couchbase.couchbase-demo.svc.cluster.local
+            - name: COUCHBASE_BUCKET
+              value: demo-java
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: couchbase-java
+  namespace: couchbase-demo
+spec:
+  selector:
+    app: couchbase-java
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

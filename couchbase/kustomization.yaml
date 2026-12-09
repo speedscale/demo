@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - server
+  - go/k8s/deployment.yaml
+  - java/k8s/deployment.yaml
+  - dotnet/k8s/deployment.yaml
+  - node/k8s/deployment.yaml

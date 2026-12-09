@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: couchbase-go
+  namespace: couchbase-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: couchbase-go
+  template:
+    metadata:
+      labels:
+        app: couchbase-go
+    spec:
+      containers:
+        - name: couchbase-go
+          image: gcr.io/speedscale-demos/couchbase-go:v1.4.3
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: COUCHBASE_CONNSTR
+              value: couchbase://couchbase.couchbase-demo.svc.cluster.local
+            - name: COUCHBASE_BUCKET
+              value: demo-go
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: couchbase-go
+  namespace: couchbase-demo
+spec:
+  selector:
+    app: couchbase-go
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

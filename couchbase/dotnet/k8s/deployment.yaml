@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: couchbase-dotnet
+  namespace: couchbase-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: couchbase-dotnet
+  template:
+    metadata:
+      labels:
+        app: couchbase-dotnet
+    spec:
+      containers:
+        - name: couchbase-dotnet
+          image: gcr.io/speedscale-demos/couchbase-dotnet:v1.4.3
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: COUCHBASE_CONNSTR
+              value: couchbase://couchbase.couchbase-demo.svc.cluster.local
+            - name: COUCHBASE_BUCKET
+              value: demo-dotnet
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 384Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: couchbase-dotnet
+  namespace: couchbase-demo
+spec:
+  selector:
+    app: couchbase-dotnet
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

@@ -243,7 +243,7 @@ jobs:
         working-directory: ${{ matrix.service.path }}
 
     - name: Set up Code Env
-      if: contains(matrix.service.name, 'csharp')
+      if: contains(matrix.service.name, 'csharp') || matrix.service.name == 'couchbase-dotnet'
       uses: actions/setup-dotnet@v4
       with:
         dotnet-version: '8.0.x'
@@ -253,6 +253,12 @@ jobs:
       uses: actions/setup-go@v5
       with:
         go-version: '1.26.11'
+
+    - name: Set up Code Env
+      if: matrix.service.name == 'couchbase-go'
+      uses: actions/setup-go@v5
+      with:
+        go-version-file: couchbase/go/go.mod
 
     - name: Cache Dependencies
       if: contains(matrix.service.name, 'java')

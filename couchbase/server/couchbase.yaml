@@ -1,0 +1,92 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: couchbase-demo
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: couchbase
+  namespace: couchbase-demo
+spec:
+  serviceName: couchbase
+  replicas: 1
+  selector:
+    matchLabels:
+      app: couchbase
+  template:
+    metadata:
+      labels:
+        app: couchbase
+    spec:
+      containers:
+        - name: couchbase
+          image: couchbase/server:enterprise-8.0.4
+          ports:
+            - name: mgmt
+              containerPort: 8091
+            - name: kv
+              containerPort: 11210
+          readinessProbe:
+            tcpSocket:
+              port: kv
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1536Mi
+            limits:
+              memory: 2Gi
+          volumeMounts:
+            - name: data
+              mountPath: /opt/couchbase/var
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+# Headless, so the SDK reaches the pod at the same address the cluster config advertises. KV only opens after
+# the init job runs, so the job has to resolve the pod before it is ready.
+apiVersion: v1
+kind: Service
+metadata:
+  name: couchbase
+  namespace: couchbase-demo
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app: couchbase
+  ports:
+    - name: mgmt
+      port: 8091
+    - name: kv
+      port: 11210
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: couchbase-init
+  namespace: couchbase-demo
+spec:
+  backoffLimit: 10
+  # A Job's template is immutable, so it removes itself to let a later apply recreate it.
+  ttlSecondsAfterFinished: 300
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: init
+          image: couchbase/server:enterprise-8.0.4
+          command: ["bash", "/init/init.sh"]
+          env:
+            - name: COUCHBASE_HOST
+              value: couchbase-0.couchbase.couchbase-demo.svc.cluster.local
+            - name: COUCHBASE_BUCKETS
+              value: demo demo-go demo-java demo-dotnet demo-node
+          volumeMounts:
+            - name: init
+              mountPath: /init
+      volumes:
+        - name: init
+          configMap:
+            name: couchbase-init

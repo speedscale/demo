@@ -24,11 +24,14 @@ MANIFESTS = [
     'llm-simulation-demo/k8s/tools.yaml',
     'llm-simulation-demo/k8s/backend.yaml',
     'llm-simulation-demo/k8s/frontend.yaml',
+    'couchbase/go/k8s/deployment.yaml', 'couchbase/java/k8s/deployment.yaml',
+    'couchbase/dotnet/k8s/deployment.yaml', 'couchbase/node/k8s/deployment.yaml',
 ]
-POMS = ['java-auth/server/pom.xml', 'java-auth/client/pom.xml', 'java/server/pom.xml']
+POMS = ['java-auth/server/pom.xml', 'java-auth/client/pom.xml', 'java/server/pom.xml',
+        'couchbase/java/pom.xml']
 PACKAGES = ['node/package.json', 'node-auth/package.json',
             'smart-replace-demo/package.json', 'scenarios/microservices/gateway/package.json',
-            'llm-simulation-demo/frontend/package.json']
+            'llm-simulation-demo/frontend/package.json', 'couchbase/node/package.json']
 PYTHON_APPS = ['llm-simulation-demo/backend/app/main.py',
                'llm-simulation-demo/tools-service/app/main.py']
 

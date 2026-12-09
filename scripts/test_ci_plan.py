@@ -55,7 +55,7 @@ class PlanTest(unittest.TestCase):
             with self.subTest(files=files):
                 plan = select_jobs(files)
                 self.assertEqual(len(plan['unit']), 8)
-                self.assertEqual(len(plan['build']), 10)
+                self.assertEqual(len(plan['build']), 14)
                 self.assertEqual(names(plan, 'docker'), {item[0] for item in IMAGES})
 
     def test_service_prefix_does_not_match_a_different_demo(self):

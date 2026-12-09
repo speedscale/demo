@@ -1,0 +1,66 @@
+services:
+  couchbase:
+    image: couchbase/server:enterprise-8.0.4
+    ports:
+      - "8091:8091"
+      # Recording with proxymock needs 11210 free on the host, so move KV aside with COUCHBASE_KV_PORT.
+      - "${COUCHBASE_KV_PORT:-11210}:11210"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://localhost:8091/ui/index.html"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  couchbase-init:
+    image: couchbase/server:enterprise-8.0.4
+    command: ["bash", "/init/init.sh"]
+    environment:
+      COUCHBASE_HOST: couchbase
+      COUCHBASE_BUCKETS: demo demo-go demo-java demo-dotnet demo-node
+    volumes:
+      - ./server/init.sh:/init/init.sh:ro
+    depends_on:
+      couchbase:
+        condition: service_healthy
+
+  go:
+    profiles: [go, all]
+    build: ./go
+    environment:
+      COUCHBASE_CONNSTR: couchbase://couchbase
+      COUCHBASE_BUCKET: demo-go
+    ports:
+      - "8081:8080"
+    depends_on: &app-depends
+      couchbase-init:
+        condition: service_completed_successfully
+
+  java:
+    profiles: [java, all]
+    build: ./java
+    environment:
+      COUCHBASE_CONNSTR: couchbase://couchbase
+      COUCHBASE_BUCKET: demo-java
+    ports:
+      - "8082:8080"
+    depends_on: *app-depends
+
+  dotnet:
+    profiles: [dotnet, all]
+    build: ./dotnet
+    environment:
+      COUCHBASE_CONNSTR: couchbase://couchbase
+      COUCHBASE_BUCKET: demo-dotnet
+    ports:
+      - "8083:8080"
+    depends_on: *app-depends
+
+  node:
+    profiles: [node, all]
+    build: ./node
+    environment:
+      COUCHBASE_CONNSTR: couchbase://couchbase
+      COUCHBASE_BUCKET: demo-node
+    ports:
+      - "8084:8080"
+    depends_on: *app-depends

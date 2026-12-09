@@ -55,21 +55,28 @@ update-version: ## Update VERSION file and all manifests/configs (usage: make up
 	@sed -i '' 's|"version": "[0-9.]*"|"version": "$(VERSION)"|' llm-simulation-demo/frontend/package.json
 	@sed -i '' 's|version="[0-9.]*"|version="$(VERSION)"|' llm-simulation-demo/backend/app/main.py
 	@sed -i '' 's|version="[0-9.]*"|version="$(VERSION)"|' llm-simulation-demo/tools-service/app/main.py
+	@sed -i '' 's|gcr.io/speedscale-demos/couchbase-go:[v]*[0-9.]*|gcr.io/speedscale-demos/couchbase-go:v$(VERSION)|g' couchbase/go/k8s/deployment.yaml
+	@sed -i '' 's|gcr.io/speedscale-demos/couchbase-java:[v]*[0-9.]*|gcr.io/speedscale-demos/couchbase-java:v$(VERSION)|g' couchbase/java/k8s/deployment.yaml
+	@sed -i '' 's|gcr.io/speedscale-demos/couchbase-dotnet:[v]*[0-9.]*|gcr.io/speedscale-demos/couchbase-dotnet:v$(VERSION)|g' couchbase/dotnet/k8s/deployment.yaml
+	@sed -i '' 's|gcr.io/speedscale-demos/couchbase-node:[v]*[0-9.]*|gcr.io/speedscale-demos/couchbase-node:v$(VERSION)|g' couchbase/node/k8s/deployment.yaml
 	@echo "Updating Maven pom.xml files..."
 	@sed -i '' '/<artifactId>auth<\/artifactId>/,+1 s|<version>[^<]*</version>|<version>$(VERSION)</version>|' java-auth/server/pom.xml
 	@sed -i '' '/<artifactId>auth-client<\/artifactId>/,+1 s|<version>[^<]*</version>|<version>$(VERSION)</version>|' java-auth/client/pom.xml
 	@sed -i '' '/<artifactId>server<\/artifactId>/,+1 s|<version>[^<]*</version>|<version>$(VERSION)</version>|' java/server/pom.xml
+	@sed -i '' '/<artifactId>couchbase-java<\/artifactId>/,+1 s|<version>[^<]*</version>|<version>$(VERSION)</version>|' couchbase/java/pom.xml
 	@echo "Updating Node package.json..."
 	@sed -i '' 's|"version": "[0-9.]*"|"version": "$(VERSION)"|' node/package.json
 	@sed -i '' 's|"version": "[0-9.]*"|"version": "$(VERSION)"|' node-auth/package.json
 	@sed -i '' 's|"version": "[0-9.]*"|"version": "$(VERSION)"|' smart-replace-demo/package.json
 	@sed -i '' 's|"version": "[0-9.]*"|"version": "$(VERSION)"|' scenarios/microservices/gateway/package.json
+	@sed -i '' 's|"version": "[0-9.]*"|"version": "$(VERSION)"|' couchbase/node/package.json
 	@echo "Regenerating Node package-lock.json files..."
 	@cd node && npm install --package-lock-only
 	@cd node-auth && npm install --package-lock-only
 	@cd smart-replace-demo && npm install --package-lock-only
 	@cd scenarios/microservices/gateway && npm install --package-lock-only
 	@cd llm-simulation-demo/frontend && npm install --package-lock-only
+	@cd couchbase/node && npm install --package-lock-only
 	@echo ""
 	@echo "✅ Version $(VERSION) updated across all files!"
 	@echo ""

@@ -26,10 +26,10 @@ rm -rf "$RECORDING"
 RECORD_PID=$!
 until nc -z localhost 13306 2>/dev/null; do sleep 1; done
 
-# A ten-year token lifetime keeps the recorded tokens valid at replay time.
+# Ten-year token lifetimes keep the recorded tokens valid at replay time.
 docker run -d --name fast-lane-app -p "$APP_PORT":8081 \
   -e MYSQL_HOST=host.docker.internal -e MYSQL_PORT=13306 \
-  -e JWT_EXPIRATION=315360000000 "$IMAGE" >/dev/null
+  -e JWT_EXPIRATION=315360000000 -e REFRESH_TOKEN_EXPIRATION=315360000000 "$IMAGE" >/dev/null
 until curl -sf "localhost:$APP_PORT/api/auth/health" >/dev/null 2>&1; do sleep 2; done
 
 ./traffic.sh localhost:4143

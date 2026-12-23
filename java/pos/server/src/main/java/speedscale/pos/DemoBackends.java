@@ -18,14 +18,20 @@ public final class DemoBackends {
         return start(port, "/items/", Map.of(
                 "MUG-01", "name=Ceramic mug\nunitPriceCents=1250\n",
                 "TOTE-01", "name=Canvas tote\nunitPriceCents=750\n",
-                "LAMP-01", "name=Desk lamp\nunitPriceCents=3400\n"), filters);
+                "LAMP-01", "name=Desk lamp\nunitPriceCents=3400\n",
+                "TAPE-01", "name=25 ft. tape measure\nunitPriceCents=1297\n",
+                "BITS-01", "name=Impact driver bit set\nunitPriceCents=1898\n",
+                "GLOVE-01", "name=Work gloves\nunitPriceCents=1498\n"), filters);
     }
 
     static HttpServer startInventory(int port, Filter... filters) throws IOException {
         return start(port, "/stock/", Map.of(
                 "MUG-01", "available=8\n",
                 "TOTE-01", "available=2\n",
-                "LAMP-01", "available=0\n"), filters);
+                "LAMP-01", "available=0\n",
+                "TAPE-01", "available=10\n",
+                "BITS-01", "available=5\n",
+                "GLOVE-01", "available=8\n"), filters);
     }
 
     private static HttpServer start(int port, String prefix, Map<String, String> responses,

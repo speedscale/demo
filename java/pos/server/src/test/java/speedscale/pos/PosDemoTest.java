@@ -62,10 +62,14 @@ public final class PosDemoTest {
         JTable cart = find(app, "cartTable", JTable.class);
         JLabel subtotal = find(app, "subtotalLabel", JLabel.class);
         JLabel status = find(app, "statusLabel", JLabel.class);
+        JLabel due = find(app, "totalLabel", JLabel.class);
+        JButton checkout = find(app, "checkoutButton", JButton.class);
+        JButton quickAdd = find(app, "quickAdd-TAPE-01", JButton.class);
+        expect(false, onEdt(checkout::isEnabled));
 
         addSku(skuField, addButton, "mug-01");
         expect("Added Ceramic mug.", onEdt(status::getText));
-        expect("Subtotal $12.50", onEdt(subtotal::getText));
+        expect("$12.50", onEdt(subtotal::getText));
         expect(1, onEdt(cart::getRowCount));
 
         addSku(skuField, addButton, "MUG-01");
@@ -74,12 +78,12 @@ public final class PosDemoTest {
 
         addSku(skuField, addButton, "TOTE-01");
         expect("Added Canvas tote.", onEdt(status::getText));
-        expect("Subtotal $32.50", onEdt(subtotal::getText));
+        expect("$32.50", onEdt(subtotal::getText));
         expect(2, onEdt(cart::getRowCount));
 
         addSku(skuField, addButton, "LAMP-01");
         expect("Insufficient stock for LAMP-01.", onEdt(status::getText));
-        expect("Subtotal $32.50", onEdt(subtotal::getText));
+        expect("$32.50", onEdt(subtotal::getText));
 
         addSku(skuField, addButton, "UNKNOWN");
         expect("Unknown SKU UNKNOWN.", onEdt(status::getText));
@@ -99,7 +103,7 @@ public final class PosDemoTest {
             return null;
         });
         expect("Cart cleared", onEdt(status::getText));
-        expect("Subtotal $0.00", onEdt(subtotal::getText));
+        expect("$0.00", onEdt(subtotal::getText));
         expect(0, onEdt(cart::getRowCount));
 
         addSku(skuField, addButton, "MUG-01");
@@ -109,10 +113,45 @@ public final class PosDemoTest {
         }
         expect(newTransaction, inventoryTransactions.get(4));
 
+        onEdt(() -> {
+            quickAdd.doClick(0);
+            return null;
+        });
+        waitForLookup(addButton, "TAPE-01");
+        expect("Added 25 ft. tape measure.", onEdt(status::getText));
+        expect("$25.47", onEdt(subtotal::getText));
+        expect("$27.57", onEdt(due::getText));
+        expect(newTransaction, catalogTransactions.get(6));
+        expect(newTransaction, inventoryTransactions.get(5));
+
+        onEdt(() -> {
+            checkout.doClick(0);
+            return null;
+        });
+        expect("Demo checkout complete. Total $27.57.", onEdt(status::getText));
+        expect("Start next order", onEdt(checkout::getText));
+        expect(2, onEdt(cart::getRowCount));
+        expect(false, onEdt(addButton::isEnabled));
+        expect(false, onEdt(quickAdd::isEnabled));
+
+        onEdt(() -> {
+            checkout.doClick(0);
+            return null;
+        });
+        expect("Ready to scan", onEdt(status::getText));
+        expect(false, onEdt(checkout::isEnabled));
+        expect("$0.00", onEdt(due::getText));
+        expect(0, onEdt(cart::getRowCount));
+
+        addSku(skuField, addButton, "MUG-01");
+        if (newTransaction.equals(catalogTransactions.get(7))) {
+            throw new AssertionError("Expected a new transaction after checkout");
+        }
+
         inventory.stop(0);
         addSku(skuField, addButton, "TOTE-01");
         expect("Could not reach or read a backend. Try again.", onEdt(status::getText));
-        expect("Subtotal $12.50", onEdt(subtotal::getText));
+        expect("$12.50", onEdt(subtotal::getText));
         expect(1, onEdt(cart::getRowCount));
     }
 
@@ -126,6 +165,10 @@ public final class PosDemoTest {
             addButton.doClick(0);
             return null;
         });
+        waitForLookup(addButton, sku);
+    }
+
+    private static void waitForLookup(JButton addButton, String sku) throws Exception {
         long deadline = System.nanoTime() + Duration.ofSeconds(8).toNanos();
         while (!onEdt(addButton::isEnabled)) {
             if (System.nanoTime() >= deadline) {

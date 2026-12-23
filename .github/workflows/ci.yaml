@@ -248,11 +248,19 @@ jobs:
       with:
         dotnet-version: '8.0.x'
 
+    - name: Read the Go version
+      id: go
+      if: startsWith(matrix.service.name, 'go-')
+      working-directory: ${{ matrix.service.path }}
+      run: |
+        version=$(grep -oP '^toolchain go\K1\.\d+\.\d+$' go.mod)
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+
     - name: Set up Code Env
       if: startsWith(matrix.service.name, 'go-')
       uses: actions/setup-go@v5
       with:
-        go-version: '1.26.11'
+        go-version: ${{ steps.go.outputs.version }}
 
     - name: Set up Code Env
       if: matrix.service.name == 'couchbase-go'

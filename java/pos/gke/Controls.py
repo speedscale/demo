@@ -1,5 +1,6 @@
 """Robot keywords for the headless Swing register inside the replay pod."""
 
+import json
 import os
 import re
 import socket
@@ -12,6 +13,7 @@ class Controls:
     lane = None
 
     def start_register(self):
+        self.index = 0
         expected = os.environ["RESPONDER_IP"]
         for host in ("catalog.checkout.test", "inventory.checkout.test"):
             if socket.gethostbyname(host) != expected:
@@ -38,7 +40,15 @@ class Controls:
         print(f"{button} {sku}".strip(), file=self.lane.stdin, flush=True)
         self.result = self.lane.stdout.readline().strip()
 
-    def check_lane(self, total, message):
+    def check_lane(self, total=None, message=None):
+        if total is None:
+            if os.environ.get("RECORD_BASELINE") != "1":
+                expected = json.loads(Path("baseline.json").read_text())["results"][self.index]
+                if self.result != expected:
+                    raise AssertionError(f"Expected {expected}, got {self.result}")
+            self.index += 1
+            print(self.result)
+            return
         subtotal, actual, status = self.result.split("|", 2)
         if (actual, status) != (total, message):
             raise AssertionError(f"Expected {total} {message}, got {self.result}")
@@ -63,5 +73,5 @@ class Controls:
         if sorted(hits) != sorted(expected) or re.search(
             r"(?i)x-speedscale-cache-miss:\s*true", log
         ):
-            raise AssertionError("Responder IDs do not match the eleven snapshot reactions")
-        print("All 11 responses matched the snapshot", *hits, sep="\n")
+            raise AssertionError("Responder IDs do not match the snapshot reactions")
+        print(f"All {len(hits)} responses matched the snapshot", *hits, sep="\n")

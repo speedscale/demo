@@ -34,6 +34,22 @@
         "windows": {"command": "python"},
         "args": ["${workspaceFolder:POS}/scripts/replay.py", "--snapshot-dir", "${input:snapshot_dir}", "--kube-context", "${input:kube_context}"],
         "problemMatcher": []
+      },
+      {
+        "label": "Record selected sale baseline",
+        "type": "process",
+        "command": "python3",
+        "windows": {"command": "python"},
+        "args": ["${workspaceFolder:POS}/scripts/replay.py", "--snapshot-dir", "${input:snapshot_dir}", "--kube-context", "${input:kube_context}", "--record-baseline"],
+        "problemMatcher": []
+      },
+      {
+        "label": "Compare selected sale",
+        "type": "process",
+        "command": "python3",
+        "windows": {"command": "python"},
+        "args": ["${workspaceFolder:POS}/scripts/replay.py", "--snapshot-dir", "${input:snapshot_dir}", "--kube-context", "${input:kube_context}", "--baseline", "${input:baseline}"],
+        "problemMatcher": []
       }
     ],
     "inputs": [
@@ -44,6 +60,7 @@
       {"id": "context", "type": "promptString", "description": "Evaluation speedctl context"},
       {"id": "service", "type": "promptString", "description": "Unique checkout service printed at capture"},
       {"id": "snapshot_dir", "type": "promptString", "description": "Absolute path to the pulled snapshot UUID directory"},
+      {"id": "baseline", "type": "promptString", "description": "Absolute path to the original register baseline.json"},
       {"id": "kube_context", "type": "promptString", "description": "Explicit kubeconfig context of the GKE lab"}
     ]
   }

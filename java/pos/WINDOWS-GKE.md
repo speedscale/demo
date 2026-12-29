@@ -109,9 +109,23 @@ python3 scripts/replay.py --snapshot-dir "${SNAPSHOT_DIR:?}" --export-only
 python3 scripts/replay.py --snapshot-dir "${SNAPSHOT_DIR:?}" --kube-context "${CTX:?}"
 ```
 
-The exporter orders the accepted button actions by sequence. The [fixture](scripts/checkout.py) supplies the typed codes and expected results. Only this eight-click scenario is supported. Start a fresh capture after any extra click or missed request.
+The exporter orders the accepted button actions by sequence. The [fixture](scripts/checkout.py) supplies the typed codes and expected results. Use this task for the eight-click fixture. For a single completed sale from a longer session, use the tasks below.
 
-Each replay creates a new `pos-replay-*` namespace. The operator uses responder-only mode and host aliases for both APIs. Robot runs inside the register pod. It checks both hostnames, the basket after each click and the eleven unique response IDs against the snapshot, including the unknown SKU's 404. Look for one passing test and open `report.html` or `log.html` in the printed output directory. A failed test can leave resources for inspection.
+Each replay creates a new `pos-replay-*` namespace. The operator uses responder-only mode and host aliases for both APIs. Robot runs inside the register pod. It checks both hostnames, the basket after each click and the response IDs against the snapshot. Look for one passing test and open `report.html` or `log.html` in the printed output directory. A failed test can leave resources for inspection.
+
+### Replay a sale selected in Speedscale Cloud
+
+For a longer capture, select one register in the Traffic Viewer. Zoom from the first item in an empty basket through **Complete checkout**. Include the Swing clicks and all catalog and inventory calls. Exclude the previous order, the next reset and other sessions. Save that time range as a snapshot. Use the same dev or evaluation account to pull it. Skip the fixed 19-record capture task in step 3 for this path.
+
+```bash
+speedctl --config "${CONFIG:?}" --context "${SPEEDSCALE_CONTEXT:?}" pull snapshot "${SNAPSHOT_ID:?}"
+```
+
+1. Run **Record selected sale baseline** on the working version of the register. Supply the pulled UUID directory and the lab context. The exporter groups requests between consecutive clicks by capture sequence and reads each product code from the catalog path. It supports this demo’s single-item scans, shortcuts and final checkout. The operator serves the recorded replies from the same snapshot.
+2. Review the original subtotal, total and status after every click in the printed `baseline.json`. Check the outcome against the original sale. Keep that file and the snapshot unchanged.
+3. Run **Compare selected sale** on the changed build with that same directory, context and baseline file. Robot stops on the first difference. Check the Robot log and the response IDs in the teardown. Run the comparison again after fixing the code. On a small cluster, remove each completed replay namespace before starting the next one. Keep the local baseline file.
+
+The script generates the Robot test locally. The Swing events identify buttons. They do not contain typed product codes or the expected screen state. Only select sales that start with an empty basket and use the default quantity. The script cannot infer missing actions before the selected time window.
 
 ## 5. Remove only the lab resources
 

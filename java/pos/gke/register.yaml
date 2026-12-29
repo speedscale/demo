@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout-pos
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: checkout-pos}
+  template:
+    metadata:
+      labels: {app: checkout-pos}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      volumes:
+        - name: scratch
+          emptyDir: {}
+        - name: runtime
+          emptyDir: {}
+        - name: robot
+          emptyDir: {}
+        - name: app
+          configMap: {name: register-code}
+      initContainers:
+        - name: runtime
+          image: eclipse-temurin:17-jre
+          command: [sh, -ec, "cp -R /opt/java/openjdk/. /opt/jre/"]
+          securityContext: &restricted
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+          resources: &resources
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "2", memory: 768Mi}
+          volumeMounts:
+            - {name: runtime, mountPath: /opt/jre}
+        - name: robot
+          image: python:3.11-bookworm
+          command:
+            - sh
+            - -ec
+            - |
+              echo 'robotframework==7.3.2 --hash=sha256:14ef2afa905285cc073df6ce06d0cd3af4a113df6f815532718079e00c98cca4' >/tmp/requirements.txt
+              python -m pip install --disable-pip-version-check --no-cache-dir --no-deps --target=/opt/robot --require-hashes --only-binary=:all: -r /tmp/requirements.txt
+          securityContext: *restricted
+          resources: *resources
+          volumeMounts:
+            - {name: robot, mountPath: /opt/robot}
+            - {name: scratch, mountPath: /tmp}
+      containers:
+        - name: register
+          image: python:3.11-bookworm
+          workingDir: /opt/demo
+          command: [sleep, infinity]
+          env:
+            - {name: PYTHONPATH, value: /opt/robot:/opt/demo}
+            - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+            - {name: HOME, value: /tmp}
+          volumeMounts:
+            - {name: runtime, mountPath: /opt/jre, readOnly: true}
+            - {name: robot, mountPath: /opt/robot, readOnly: true}
+            - {name: app, mountPath: /opt/demo, readOnly: true}
+            - {name: scratch, mountPath: /tmp}
+          securityContext: *restricted
+          resources: *resources

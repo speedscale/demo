@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: checkout-agent-private
+  namespace: speedscale
+spec:
+  type: LoadBalancer
+  loadBalancerClass: networking.gke.io/l4-regional-internal
+  externalTrafficPolicy: Local
+  loadBalancerSourceRanges:
+    - REGISTER_PRIVATE_IPV4/32
+  selector:
+    app: speedscale-nettap
+  ports:
+    - name: nats
+      protocol: TCP
+      port: 4222
+      targetPort: 42427

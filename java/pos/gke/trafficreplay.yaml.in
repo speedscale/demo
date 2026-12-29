@@ -1,0 +1,16 @@
+apiVersion: speedscale.com/v1
+kind: TrafficReplay
+metadata:
+  name: checkout-mocks
+spec:
+  snapshotID: SNAPSHOT_ID
+  testConfigID: regression
+  mode: responder-only
+  needsReport: false
+  cleanup: inventory
+  workloads:
+    - ref:
+        kind: Deployment
+        name: checkout-pos
+      routing: hostalias
+      mocks: ["*"]

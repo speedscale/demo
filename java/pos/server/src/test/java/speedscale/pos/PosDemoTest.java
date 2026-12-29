@@ -168,7 +168,7 @@ public final class PosDemoTest {
         waitForLookup(addButton, sku);
     }
 
-    private static void waitForLookup(JButton addButton, String sku) throws Exception {
+    static void waitForLookup(JButton addButton, String sku) throws Exception {
         long deadline = System.nanoTime() + Duration.ofSeconds(8).toNanos();
         while (!onEdt(addButton::isEnabled)) {
             if (System.nanoTime() >= deadline) {
@@ -178,7 +178,7 @@ public final class PosDemoTest {
         }
     }
 
-    private static <T extends Component> T find(PosDemo app, String name, Class<T> type)
+    static <T extends Component> T find(PosDemo app, String name, Class<T> type)
             throws Exception {
         return onEdt(() -> {
             Component component = find(app, name);
@@ -204,7 +204,7 @@ public final class PosDemoTest {
         return null;
     }
 
-    private static <T> T onEdt(Callable<T> action) throws Exception {
+    static <T> T onEdt(Callable<T> action) throws Exception {
         FutureTask<T> task = new FutureTask<>(action);
         SwingUtilities.invokeAndWait(task);
         return task.get();

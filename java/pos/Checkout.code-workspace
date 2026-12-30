@@ -1,0 +1,67 @@
+{
+  "folders": [{"name": "POS", "path": "."}],
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Render private GKE service",
+        "type": "process",
+        "command": "python3",
+        "windows": {"command": "python"},
+        "args": ["${workspaceFolder:POS}/scripts/service.py", "--source", "${input:source}"],
+        "problemMatcher": []
+      },
+      {
+        "label": "Capture checkout",
+        "type": "process",
+        "command": "python3",
+        "windows": {"command": "python"},
+        "args": ["${workspaceFolder:POS}/scripts/capture.py", "--address", "${input:address}", "--cluster", "${input:cluster}"],
+        "problemMatcher": []
+      },
+      {
+        "label": "Create checkout snapshot",
+        "type": "process",
+        "command": "python3",
+        "windows": {"command": "python"},
+        "args": ["${workspaceFolder:POS}/scripts/snapshot.py", "--config", "${input:config}", "--context", "${input:context}", "--cluster", "${input:cluster}", "--service", "${input:service}"],
+        "problemMatcher": []
+      },
+      {
+        "label": "Replay checkout",
+        "type": "process",
+        "command": "python3",
+        "windows": {"command": "python"},
+        "args": ["${workspaceFolder:POS}/scripts/replay.py", "--snapshot-dir", "${input:snapshot_dir}", "--kube-context", "${input:kube_context}"],
+        "problemMatcher": []
+      },
+      {
+        "label": "Record selected sale baseline",
+        "type": "process",
+        "command": "python3",
+        "windows": {"command": "python"},
+        "args": ["${workspaceFolder:POS}/scripts/replay.py", "--snapshot-dir", "${input:snapshot_dir}", "--kube-context", "${input:kube_context}", "--record-baseline"],
+        "problemMatcher": []
+      },
+      {
+        "label": "Compare selected sale",
+        "type": "process",
+        "command": "python3",
+        "windows": {"command": "python"},
+        "args": ["${workspaceFolder:POS}/scripts/replay.py", "--snapshot-dir", "${input:snapshot_dir}", "--kube-context", "${input:kube_context}", "--baseline", "${input:baseline}"],
+        "problemMatcher": []
+      }
+    ],
+    "inputs": [
+      {"id": "source", "type": "promptString", "description": "Dedicated Windows source IPv4 address as seen by GKE"},
+      {"id": "address", "type": "promptString", "description": "Internal GKE load balancer IPv4 address"},
+      {"id": "cluster", "type": "promptString", "description": "Speedscale Forwarder cluster name"},
+      {"id": "config", "type": "promptString", "description": "Absolute path to the evaluation speedctl config"},
+      {"id": "context", "type": "promptString", "description": "Evaluation speedctl context"},
+      {"id": "service", "type": "promptString", "description": "Unique checkout service printed at capture"},
+      {"id": "snapshot_dir", "type": "promptString", "description": "Absolute path to the pulled snapshot UUID directory"},
+      {"id": "baseline", "type": "promptString", "description": "Absolute path to the original register baseline.json"},
+      {"id": "kube_context", "type": "promptString", "description": "Explicit kubeconfig context of the GKE lab"}
+    ]
+  }
+}

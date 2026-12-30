@@ -1,0 +1,4 @@
+ebpf:
+  enabled: true
+  netdissect: true
+  javaAgentOnly: true

@@ -9,6 +9,8 @@ Because the output is standard WireMock stub-mapping JSON (`{"mappings": [...]}`
 the same file also loads into any WireMock-compatible runner, e.g.
 [mocknest-serverless](https://github.com/elenavanengelenmaslova/mocknest-serverless).
 
+Already have WireMock fixtures? [Refresh generated stubs and keep a handwritten 503](refresh/) using two saved recordings.
+
 ## What's here
 
 | Path | Purpose |

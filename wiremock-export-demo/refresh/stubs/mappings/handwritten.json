@@ -1,0 +1,10 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/inventory?sku=ERROR"
+  },
+  "response": {
+    "status": 503,
+    "body": "retry"
+  }
+}

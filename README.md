@@ -16,6 +16,10 @@ Demos are **Kubernetes-only**. Use the [**scenarios/**](scenarios/README.md) dir
 
 ## Demo Projects
 
+### [Generate WireMock stubs from recorded HTTP traffic](wiremock-export-demo/)
+
+Run four recorded endpoints in WireMock, then [refresh generated stubs without losing a handwritten error case](wiremock-export-demo/refresh/) with proxymock.
+
 ### [Getting Started with Mocks](getting-started-mocks/)
 
 Companion code for the **Getting Started with Mocks and Testing** blog series.
